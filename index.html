@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#111318" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hitung-in" />
+  <meta name="description" content="Kalkulator estimasi material atap, baja ringan, insulasi foil bubble 8 mm, wiremesh, plat grating, dan plat bordes offline." />
+  <title>Hitung-in — Kalkulator Estimasi Material</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #111318;
+      --surface: #1a1e26;
+      --surface-high: #232833;
+      --surface-highest: #2d3442;
+      --outline: #384050;
+      --text: #e6e9f2;
+      --text-muted: #9aa4b8;
+      --accent: #7ee8c8;
+      --accent-container: #183d36;
+      --on-accent: #072921;
+      --on-accent-container: #c5f7e7;
+      --secondary: #7fcfff;
+      --warn: #ffd27d;
+      --warn-bg: #33260e;
+      --success: #8ee0a1;
+      --success-bg: #152f1e;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Roboto", "Google Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100dvh;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px calc(36px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--accent-container);
+      border: 1px solid rgba(126, 232, 200, 0.25);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge-local {
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-high);
+      color: var(--accent);
+      border: 1px solid var(--outline);
+      white-space: nowrap;
+    }
+
+    .btn-install-pill {
+      border: 1px solid rgba(126, 232, 200, 0.35);
+      background: var(--accent-container);
+      color: var(--on-accent-container);
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-install-pill.hidden { display: none; }
+
+    /* Install Banner */
+    .install-card {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #16332e, #1a2230);
+      border: 1px solid rgba(126, 232, 200, 0.3);
+      box-shadow: var(--shadow);
+    }
+    .install-card.show { display: flex; }
+    .install-text strong {
+      display: block;
+      font-size: 0.87rem;
+      color: var(--on-accent-container);
+    }
+    .install-text small {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+    .install-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Banner */
+    .banner {
+      display: none;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      border: 1px solid transparent;
+    }
+    .banner.show { display: flex; }
+    .banner.warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: rgba(255, 210, 125, 0.25);
+    }
+    .banner.info {
+      background: rgba(24, 61, 54, 0.55);
+      color: var(--on-accent-container);
+      border-color: rgba(126, 232, 200, 0.28);
+    }
+    .banner.success {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: rgba(142, 224, 161, 0.25);
+    }
+
+    /* Horizontal Material Tabs */
+    .tab-rail {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 6px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-rail::-webkit-scrollbar { display: none; }
+
+    .mat-tab {
+      flex: 0 0 auto;
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.81rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s, color 0.16s, border-color 0.16s;
+    }
+    .mat-tab.active {
+      background: var(--accent-container);
+      color: var(--on-accent-container);
+      border-color: var(--accent);
+    }
+    .mat-tab:active { transform: scale(0.97); }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.055);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .step-chip {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(126, 232, 200, 0.12);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    /* Mini diagram */
+    .diagram-box {
+      background: #131720;
+      border: 1px solid var(--outline);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .diagram-box svg {
+      width: 88px;
+      height: 58px;
+      flex-shrink: 0;
+    }
+    .diagram-box p {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .diagram-box strong { color: var(--text); }
+
+    /* Inputs Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--surface-high);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .input-wrap:focus-within { border-color: var(--accent); }
+
+    .input-wrap input, .input-wrap select {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      outline: none;
+      min-width: 0;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+    }
+    .input-wrap select {
+      cursor: pointer;
+    }
+    .input-wrap select option {
+      background: var(--surface-high);
+      color: var(--text);
+    }
+
+    .input-unit {
+      padding: 0 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--surface-highest);
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .input-prefix {
+      padding: 0 0 0 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Segmented & Preset Chips */
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-high);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      gap: 4px;
+    }
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 9px 10px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+    }
+    .seg-btn.active {
+      background: var(--accent-container);
+      color: var(--on-accent-container);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .opt-chip {
+      border: 1px solid var(--outline);
+      background: var(--surface-high);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .opt-chip.active {
+      border-color: var(--accent);
+      background: rgba(126, 232, 200, 0.14);
+      color: var(--accent);
+    }
+
+    /* Collapsible / Switch Row */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-high);
+    }
+    .switch-row strong { display: block; font-size: 0.82rem; }
+    .switch-row small { display: block; font-size: 0.71rem; color: var(--text-muted); }
+
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-pill);
+      background: var(--surface-highest);
+      border: 1.5px solid var(--outline);
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3.5px;
+      top: 3.5px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: 0.2s;
+    }
+    .toggle input:checked + .slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .toggle input:checked + .slider::before {
+      transform: translateX(18px);
+      background: var(--on-accent);
+    }
+
+    .sub-panel {
+      background: #141821;
+      border: 1px solid var(--outline);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sub-panel.hidden { display: none; }
+
+    /* Result Highlight */
+    .result-hero {
+      background: linear-gradient(135deg, #17342e, #182330);
+      border: 1px solid rgba(126, 232, 200, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .result-hero .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+    .result-hero .big {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+    .result-hero .sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--surface-high);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .stat-box label {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .stat-box .val {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-box .note {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .price-strip {
+      background: rgba(127, 207, 255, 0.1);
+      border: 1px solid rgba(127, 207, 255, 0.28);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .price-strip.hidden { display: none; }
+    .price-strip span { font-size: 0.78rem; color: var(--secondary); font-weight: 600; }
+    .price-strip strong { font-size: 1.12rem; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .tip-note {
+      background: #141821;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 9px 12px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .tip-note strong { color: var(--text); }
+
+    /* Details accordion */
+    details.formula-box {
+      background: var(--surface-high);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    details.formula-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.formula-box summary::-webkit-details-marker { display: none; }
+    details.formula-box summary::after {
+      content: "+";
+      font-size: 1rem;
+      color: var(--accent);
+    }
+    details.formula-box[open] summary::after { content: "\2212"; }
+    details.formula-box ul {
+      margin: 8px 0 2px;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 0;
+      border-radius: var(--radius-pill);
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--on-accent);
+      width: 100%;
+    }
+    .btn-tonal {
+      background: var(--surface-highest);
+      color: var(--text);
+      border: 1px solid var(--outline);
+    }
+    .btn-sm {
+      padding: 8px 13px;
+      font-size: 0.78rem;
+    }
+    .btn-icon-close {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 8px;
+    }
+
+    /* Saved History */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hist-item {
+      background: var(--surface-high);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hist-meta { min-width: 0; }
+    .hist-meta strong {
+      display: block;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hist-meta small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .hist-empty {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(80px);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+      z-index: 99;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="8" height="8" rx="2.2" fill="#214c44" stroke="#7ee8c8" stroke-width="1.5"/>
+            <path d="M7 5.2v3.6M5.2 7h3.6" stroke="#7ee8c8" stroke-width="1.6" stroke-linecap="round"/>
+            <rect x="13" y="3" width="8" height="8" rx="2.2" fill="#214c44" stroke="#7fcfff" stroke-width="1.5"/>
+            <path d="M15.4 5.4l3.2 3.2m0-3.2l-3.2 3.2" stroke="#7fcfff" stroke-width="1.6" stroke-linecap="round"/>
+            <rect x="3" y="13" width="8" height="8" rx="2.2" fill="#214c44" stroke="#b4f0de" stroke-width="1.5"/>
+            <path d="M5.2 17h3.6" stroke="#b4f0de" stroke-width="1.6" stroke-linecap="round"/>
+            <rect x="13" y="13" width="8" height="8" rx="2.2" fill="#7ee8c8"/>
+            <path d="M15.2 15.8h3.6M15.2 18.2h3.6" stroke="#072921" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Hitung-in</h1>
+          <p>Estimasi material atap &amp; baja ringan</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btn-install-top" type="button" class="btn-install-pill hidden">Pasang</button>
+        <span id="status-badge" class="badge-local">Offline Ready</span>
+      </div>
+    </header>
+
+    <!-- PWA Install Card -->
+    <div id="install-card" class="install-card" role="region" aria-label="Pasang aplikasi">
+      <div class="install-text">
+        <strong>Pasang Hitung-in di Layar Utama</strong>
+        <small>Buka cepat tanpa Chrome &amp; 100% jalan offline</small>
+      </div>
+      <div class="install-btns">
+        <button id="btn-install-cta" type="button" class="btn btn-primary btn-sm" style="width:auto">Pasang</button>
+        <button id="btn-install-dismiss" type="button" class="btn-icon-close" aria-label="Tutup">&times;</button>
+      </div>
+    </div>
+
+    <div id="status-banner" class="banner" role="status" aria-live="polite">
+      <span id="status-icon"></span>
+      <div id="status-text"></div>
+    </div>
+
+    <!-- Material Selector Rail -->
+    <nav class="tab-rail" role="tablist" aria-label="Pilih jenis material">
+      <button type="button" class="mat-tab active" data-mat="spandek_polos" role="tab" aria-selected="true">Spandek Polos</button>
+      <button type="button" class="mat-tab" data-mat="spandek_pasir" role="tab" aria-selected="false">Spandek Pasir</button>
+      <button type="button" class="mat-tab" data-mat="baja_ringan" role="tab" aria-selected="false">Baja Ringan</button>
+      <button type="button" class="mat-tab" data-mat="insulasi" role="tab" aria-selected="false">Insulasi 8 mm</button>
+      <button type="button" class="mat-tab" data-mat="wiremesh" role="tab" aria-selected="false">Wiremesh</button>
+      <button type="button" class="mat-tab" data-mat="grating" role="tab" aria-selected="false">Plat Grating</button>
+      <button type="button" class="mat-tab" data-mat="bordes" role="tab" aria-selected="false">Plat Bordes</button>
+    </nav>
+
+    <!-- Step 1: Area & Dimensions -->
+    <section class="card" aria-labelledby="step1-title">
+      <div class="card-title">
+        <span id="step1-title">Ukuran Area</span>
+        <span class="step-chip" id="active-mat-chip">Spandek Polos</span>
+      </div>
+
+      <div class="diagram-box" id="diagram-box"></div>
+
+      <!-- Roof Side Toggle (for roof tabs) -->
+      <div id="roof-side-wrap" class="seg-group">
+        <button type="button" class="seg-btn active" data-sides="1">1 Sisi (Miring)</button>
+        <button type="button" class="seg-btn" data-sides="2">2 Sisi (Pelana)</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label id="lbl-dim-a" for="dim-a">Lebar Deretan Atap</label>
+          <div class="input-wrap">
+            <input id="dim-a" type="number" inputmode="decimal" min="0.1" step="0.1" value="6" />
+            <span class="input-unit">m</span>
+          </div>
+        </div>
+        <div class="field">
+          <label id="lbl-dim-b" for="dim-b">Panjang Miring (Rafter)</label>
+          <div class="input-wrap">
+            <input id="dim-b" type="number" inputmode="decimal" min="0.1" step="0.1" value="4" />
+            <span class="input-unit">m</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Slope Helper for roof tabs -->
+      <div id="slope-helper-wrap">
+        <div class="switch-row">
+          <div>
+            <strong>Hitung Panjang Miring dari Sudut</strong>
+            <small>Kalau baru tahu lebar datar &amp; kemiringan atap</small>
+          </div>
+          <label class="toggle">
+            <input id="opt-slope" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div id="slope-panel" class="sub-panel hidden" style="margin-top:8px">
+          <div class="grid-2">
+            <div class="field">
+              <label for="slope-run">Bentang Datar (1 sisi)</label>
+              <div class="input-wrap">
+                <input id="slope-run" type="number" inputmode="decimal" min="0.5" step="0.1" value="3.5" />
+                <span class="input-unit">m</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="slope-deg">Kemiringan (&deg;)</label>
+              <div class="input-wrap">
+                <input id="slope-deg" type="number" inputmode="decimal" min="3" max="60" step="1" value="25" />
+                <span class="input-unit">&deg;</span>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="slope-overhang">Tambahan Overstek / Teritisan</label>
+            <div class="input-wrap">
+              <input id="slope-overhang" type="number" inputmode="decimal" min="0" step="0.1" value="0.5" />
+              <span class="input-unit">m</span>
+            </div>
+          </div>
+          <button id="btn-apply-slope" type="button" class="btn btn-tonal btn-sm">
+            Terapkan ke Panjang Miring
+          </button>
+        </div>
+      </div>
+
+      <!-- Sync area button for insulasi -->
+      <button id="btn-copy-roof-area" type="button" class="btn btn-tonal btn-sm hidden">
+        Pakai Total Luas Atap Terakhir
+      </button>
+    </section>
+
+    <!-- Step 2: Material Specs -->
+    <section class="card" aria-labelledby="step2-title">
+      <div class="card-title">
+        <span id="step2-title">Spesifikasi Material</span>
+        <span class="step-chip">Pengaturan</span>
+      </div>
+
+      <div id="specs-container" style="display:flex;flex-direction:column;gap:12px"></div>
+
+      <div class="field">
+        <label>Cadangan Potongan (Waste)</label>
+        <div class="chip-row" id="waste-chips">
+          <button type="button" class="opt-chip" data-waste="0">0%</button>
+          <button type="button" class="opt-chip active" data-waste="5">5%</button>
+          <button type="button" class="opt-chip" data-waste="10">10%</button>
+          <button type="button" class="opt-chip" data-waste="15">15%</button>
+        </div>
+      </div>
+
+      <!-- Optional Price Estimator -->
+      <div class="switch-row">
+        <div>
+          <strong>Estimasi Biaya (Opsional)</strong>
+          <small>Isi harga satuan biar langsung keluar total Rupiah</small>
+        </div>
+        <label class="toggle">
+          <input id="opt-price" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div id="price-panel" class="sub-panel hidden">
+        <div class="field">
+          <label id="lbl-unit-price" for="unit-price">Harga per Satuan</label>
+          <div class="input-wrap">
+            <span class="input-prefix">Rp</span>
+            <input id="unit-price" type="number" inputmode="numeric" min="0" step="1000" placeholder="mis. 65000" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Live Calculation Results -->
+    <section class="card" aria-labelledby="step3-title">
+      <div class="card-title">
+        <span id="step3-title">Hasil Estimasi</span>
+        <span class="step-chip" id="result-area-chip">0 m&sup2;</span>
+      </div>
+
+      <div class="result-hero">
+        <span class="eyebrow" id="res-eyebrow">Kebutuhan Utama</span>
+        <div class="big" id="res-main">-</div>
+        <div class="sub" id="res-sub">-</div>
+      </div>
+
+      <div class="stat-grid" id="res-stats"></div>
+
+      <div class="price-strip hidden" id="price-strip">
+        <span id="price-strip-lbl">Estimasi Biaya Material</span>
+        <strong id="price-strip-val">Rp 0</strong>
+      </div>
+
+      <div class="tip-note" id="res-tip"></div>
+
+      <details class="formula-box">
+        <summary>Lihat Rincian &amp; Rumus Hitung</summary>
+        <ul id="res-formulas"></ul>
+      </details>
+
+      <div class="action-row">
+        <button id="btn-copy" type="button" class="btn btn-primary">
+          Salin Ringkasan
+        </button>
+        <button id="btn-save-hist" type="button" class="btn btn-tonal">
+          Simpan
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 4: Local History -->
+    <section class="card" aria-labelledby="step4-title">
+      <div class="card-title">
+        <span id="step4-title">Riwayat Hitungan (Lokal)</span>
+        <button id="btn-clear-hist" type="button" class="btn btn-tonal btn-sm" style="padding:5px 10px;font-size:0.72rem">Hapus Semua</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+
+    <footer>
+      Hitung-in &bull; Estimasi awal lapangan, selalu konfirmasi spesifikasi &amp; ukuran asli ke supplier sebelum order
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+      const HIST_KEY = "hitung_in_history_v1";
+
+      // PWA setup
+      const isStandalone = () =>
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      const isHttp = location.protocol.startsWith("http");
+      const statusBadge = $("status-badge");
+      const installCard = $("install-card");
+      const btnInstallTop = $("btn-install-top");
+      const btnInstallCta = $("btn-install-cta");
+      const btnInstallDismiss = $("btn-install-dismiss");
+      const statusBanner = $("status-banner");
+      const statusIcon = $("status-icon");
+      const statusText = $("status-text");
+
+      if ("serviceWorker" in navigator && isHttp) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("./sw.js", { scope: "./" })
+            .then(() => {
+              if (isStandalone()) statusBadge.textContent = "Siap Offline";
+            })
+            .catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      if (isStandalone()) {
+        btnInstallTop.classList.add("hidden");
+        installCard.classList.remove("show");
+      } else if (isHttp) {
+        btnInstallTop.classList.remove("hidden");
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (!isStandalone()) {
+          btnInstallTop.classList.remove("hidden");
+          installCard.classList.add("show");
+        }
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        installCard.classList.remove("show");
+        btnInstallTop.classList.add("hidden");
+        statusBadge.textContent = "Terpasang";
+        showBanner("success", "<strong>Hitung-in</strong> sudah terpasang di layar utama!");
+      });
+
+      function showBanner(type, html) {
+        statusBanner.className = "banner show " + type;
+        statusIcon.textContent = type === "warn" ? "\u26A0\uFE0F" : type === "info" ? "\u2139\uFE0F" : "\u2705";
+        statusText.innerHTML = html;
+      }
+
+      async function triggerInstall() {
+        if (deferredPrompt) {
+          try {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            if (choice && choice.outcome === "accepted") {
+              installCard.classList.remove("show");
+              btnInstallTop.classList.add("hidden");
+            }
+          } catch (_) {}
+          return;
+        }
+        showBanner(
+          "info",
+          "Untuk memasang di Chrome Android: ketuk menu titik tiga (<strong>&#8942;</strong>) &rarr; pilih <strong>Instal aplikasi</strong> atau <strong>Instal dan buat pintasan</strong>."
+        );
+      }
+      btnInstallTop.addEventListener("click", triggerInstall);
+      btnInstallCta.addEventListener("click", triggerInstall);
+      btnInstallDismiss.addEventListener("click", () => installCard.classList.remove("show"));
+
+      // Formatting helpers
+      const numFmt = (n, dec = 2) => {
+        if (!Number.isFinite(n)) return "0";
+        return n.toLocaleString("id-ID", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: dec
+        });
+      };
+      const rpFmt = (n) => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+      }
+
+      // Material metadata & default configs
+      const MATS = {
+        spandek_polos: {
+          label: "Spandek Polos",
+          isRoof: true,
+          dimALabel: "Lebar Deretan Atap",
+          dimBLabel: "Panjang Miring (1 Sisi)",
+          defaultWaste: 5,
+          priceLabel: "Harga per Lembar (Spandek Polos)"
+        },
+        spandek_pasir: {
+          label: "Spandek Pasir",
+          isRoof: true,
+          dimALabel: "Lebar Deretan Atap",
+          dimBLabel: "Panjang Miring (1 Sisi)",
+          defaultWaste: 5,
+          priceLabel: "Harga per Lembar (Spandek Pasir)"
+        },
+        baja_ringan: {
+          label: "Baja Ringan",
+          isRoof: true,
+          dimALabel: "Panjang Atap (Sejajar Nok)",
+          dimBLabel: "Panjang Miring (1 Sisi)",
+          defaultWaste: 10,
+          priceLabel: "Harga per Batang Kanal C75 (6 m)"
+        },
+        insulasi: {
+          label: "Insulasi 8 mm",
+          isRoof: false,
+          dimALabel: "Panjang Area",
+          dimBLabel: "Lebar Area",
+          defaultWaste: 5,
+          priceLabel: "Harga per Roll Insulasi"
+        },
+        wiremesh: {
+          label: "Wiremesh",
+          isRoof: false,
+          dimALabel: "Panjang Area",
+          dimBLabel: "Lebar Area",
+          defaultWaste: 5,
+          priceLabel: "Harga per Lembar / Roll Wiremesh"
+        },
+        grating: {
+          label: "Plat Grating",
+          isRoof: false,
+          dimALabel: "Panjang Area / Saluran",
+          dimBLabel: "Lebar Area / Bukaan Got",
+          defaultWaste: 5,
+          priceLabel: "Harga per Panel Grating"
+        },
+        bordes: {
+          label: "Plat Bordes",
+          isRoof: false,
+          dimALabel: "Panjang Area",
+          dimBLabel: "Lebar Area",
+          defaultWaste: 5,
+          priceLabel: "Harga per Lembar Plat Bordes"
+        }
+      };
+
+      // App state
+      const state = {
+        mat: "spandek_polos",
+        sides: 1,
+        dimA: 6,
+        dimB: 4,
+        waste: 5,
+        lastRoofLength: 6,
+        lastRoofWidth: 4,
+        lastRoofArea: 24,
+        spandek_polos: { effWidth: 0.75, sheetMode: "custom", stdLen: 6, overlap: 0.2, purlinSpacing: 1.0 },
+        spandek_pasir: { effWidth: 0.75, sheetMode: "custom", stdLen: 6, overlap: 0.2, purlinSpacing: 0.8 },
+        baja_ringan: { trussSpacing: 1.2, rengSpacing: 1.0, barLen: 6, slopeDeg: 25 },
+        insulasi: { rollWidth: 1.2, rollLen: 25, overlap: 0.1 },
+        wiremesh: { sizeMode: "sheet", diam: 8, layers: 1, overlap: 0.15, spacing: 0.15 },
+        grating: { panelPreset: "0.9x6", customP: 0.9, customL: 6, surface: "serrated", finish: "galvanized" },
+        bordes: { material: "hitam", thickness: 3.0, sizePreset: "1.2x2.4", customP: 2.4, customL: 1.2 }
+      };
+
+      let lastSummaryText = "";
+      let lastHistoryEntry = null;
+
+      // DOM refs
+      const dimAEl = $("dim-a");
+      const dimBEl = $("dim-b");
+      const lblDimA = $("lbl-dim-a");
+      const lblDimB = $("lbl-dim-b");
+      const roofSideWrap = $("roof-side-wrap");
+      const slopeHelperWrap = $("slope-helper-wrap");
+      const optSlope = $("opt-slope");
+      const slopePanel = $("slope-panel");
+      const btnApplySlope = $("btn-apply-slope");
+      const btnCopyRoofArea = $("btn-copy-roof-area");
+      const specsContainer = $("specs-container");
+      const wasteChips = $("waste-chips");
+      const optPrice = $("opt-price");
+      const pricePanel = $("price-panel");
+      const unitPriceEl = $("unit-price");
+      const lblUnitPrice = $("lbl-unit-price");
+      const activeMatChip = $("active-mat-chip");
+      const diagramBox = $("diagram-box");
+
+      function renderDiagram() {
+        const m = state.mat;
+        if (m === "spandek_polos" || m === "spandek_pasir" || m === "baja_ringan") {
+          const isPelana = state.sides === 2;
+          diagramBox.innerHTML = isPelana ? `
+            <svg viewBox="0 0 110 70" fill="none" aria-hidden="true">
+              <path d="M12 46L34 20l48 0L100 46H12z" fill="#183d36" fill-opacity="0.55" stroke="#7ee8c8" stroke-width="1.8"/>
+              <path d="M34 20L52 46M34 20L12 46" stroke="#7ee8c8" stroke-width="1.6"/>
+              <path d="M82 20L100 46" stroke="#7fcfff" stroke-width="1.6" stroke-dasharray="3 2"/>
+              <line x1="12" y1="54" x2="52" y2="54" stroke="#7ee8c8" stroke-width="1.2"/>
+              <text x="58" y="15" fill="#7fcfff" font-size="8.5" font-weight="700">A: Panjang</text>
+              <text x="6" y="64" fill="#7ee8c8" font-size="8.5" font-weight="700">2 Sisi Pelana</text>
+            </svg>
+            <p><strong>A</strong> = lebar/panjang sejajar nok. <strong>B</strong> = panjang miring <em>per 1 sisi</em>. Total luas otomatis dikali <strong>2 sisi</strong>.</p>
+          ` : `
+            <svg viewBox="0 0 110 70" fill="none" aria-hidden="true">
+              <polygon points="18,46 42,20 96,24 72,50" fill="#183d36" fill-opacity="0.55" stroke="#7ee8c8" stroke-width="1.8"/>
+              <line x1="30" y1="33" x2="84" y2="37" stroke="#7ee8c8" stroke-width="0.9" stroke-dasharray="3 2"/>
+              <text x="54" y="15" fill="#7fcfff" font-size="8.5" font-weight="700">A: Lebar</text>
+              <text x="78" y="45" fill="#7ee8c8" font-size="8.5" font-weight="700">B</text>
+              <text x="10" y="63" fill="#9aa4b8" font-size="8">B: Panjang miring 1 sisi</text>
+            </svg>
+            <p><strong>A</strong> = lebar deretan lembaran/sejajar gording. <strong>B</strong> = panjang sisi miring (dari nok ke talang).</p>
+          `;
+        } else if (m === "insulasi") {
+          diagramBox.innerHTML = `
+            <svg viewBox="0 0 110 70" fill="none" aria-hidden="true">
+              <rect x="14" y="18" width="80" height="34" rx="4" fill="#183d36" fill-opacity="0.45" stroke="#7ee8c8" stroke-width="1.6"/>
+              <line x1="14" y1="30" x2="94" y2="30" stroke="#7fcfff" stroke-width="1.2" stroke-dasharray="4 2"/>
+              <line x1="14" y1="42" x2="94" y2="42" stroke="#7fcfff" stroke-width="1.2" stroke-dasharray="4 2"/>
+              <text x="38" y="13" fill="#7ee8c8" font-size="8.5" font-weight="700">A: Panjang</text>
+              <text x="97" y="38" fill="#7fcfff" font-size="8.5" font-weight="700">B</text>
+            </svg>
+            <p>Lembaran foil digelar memanjang mengikuti <strong>A</strong>, disusun sejajar selebar <strong>B</strong> dengan overlap sambungan.</p>
+          `;
+        } else if (m === "grating") {
+          diagramBox.innerHTML = `
+            <svg viewBox="0 0 110 70" fill="none" aria-hidden="true">
+              <rect x="12" y="20" width="84" height="30" rx="3" fill="#183d36" fill-opacity="0.45" stroke="#7ee8c8" stroke-width="1.6"/>
+              <path d="M24 20v30M36 20v30M48 20v30M60 20v30M72 20v30M84 20v30M12 30h84M12 40h84" stroke="#7fcfff" stroke-width="0.9" stroke-opacity="0.8"/>
+              <text x="36" y="14" fill="#7ee8c8" font-size="8.5" font-weight="700">A: Panjang</text>
+              <text x="99" y="38" fill="#7fcfff" font-size="8.5" font-weight="700">B</text>
+            </svg>
+            <p>Cocok buat platform lantai atau tutup got. Untuk <strong>tutup saluran</strong>, isi A = panjang got, B = lebar bukaan got.</p>
+          `;
+        } else if (m === "wiremesh") {
+          diagramBox.innerHTML = `
+            <svg viewBox="0 0 110 70" fill="none" aria-hidden="true">
+              <rect x="16" y="16" width="76" height="38" rx="3" fill="#183d36" fill-opacity="0.4" stroke="#7ee8c8" stroke-width="1.6"/>
+              <path d="M31 16v38M46 16v38M61 16v38M76 16v38M16 28h76M16 41h76" stroke="#7ee8c8" stroke-width="1" stroke-opacity="0.75"/>
+              <text x="37" y="12" fill="#7ee8c8" font-size="8.5" font-weight="700">A: Panjang</text>
+              <text x="95" y="38" fill="#7fcfff" font-size="8.5" font-weight="700">B</text>
+            </svg>
+            <p>Ukuran spasi standar <strong>15 &times; 15 cm</strong>. Area efektif otomatis dikurangi overlap sambungan antar lembar.</p>
+          `;
+        } else {
+          diagramBox.innerHTML = `
+            <svg viewBox="0 0 110 70" fill="none" aria-hidden="true">
+              <rect x="16" y="18" width="76" height="34" rx="3" fill="#183d36" fill-opacity="0.5" stroke="#7ee8c8" stroke-width="1.6"/>
+              <path d="M26 28l4-4M38 28l4-4M50 28l4-4M62 28l4-4M74 28l4-4M30 40l4-4M42 40l4-4M54 40l4-4M66 40l4-4M78 40l4-4" stroke="#7fcfff" stroke-width="1.6" stroke-linecap="round"/>
+              <text x="37" y="13" fill="#7ee8c8" font-size="8.5" font-weight="700">A: Panjang</text>
+              <text x="95" y="38" fill="#7fcfff" font-size="8.5" font-weight="700">B</text>
+            </svg>
+            <p>Bandingkan berat &amp; kebutuhan lembar <strong>Bordes Hitam</strong> vs <strong>Bordes Aluminium</strong> (estimasi motif kembang +7%).</p>
+          `;
+        }
+      }
+
+      // Render dynamic specs per material
+      function chipRowHtml(attr, items, current) {
+        return `<div class="chip-row">${items.map((it) =>
+          `<button type="button" class="opt-chip ${String(it.val) === String(current) ? "active" : ""}" data-${attr}="${it.val}">${it.label}</button>`
+        ).join("")}</div>`;
+      }
+
+      function renderSpecs() {
+        const m = state.mat;
+        let html = "";
+
+        if (m === "spandek_polos" || m === "spandek_pasir") {
+          const cfg = state[m];
+          const purlinPresets = m === "spandek_polos"
+            ? [{ val: 0.8, label: "80 cm" }, { val: 1.0, label: "100 cm" }, { val: 1.2, label: "120 cm" }]
+            : [{ val: 0.6, label: "60 cm" }, { val: 0.8, label: "80 cm" }, { val: 1.0, label: "100 cm" }];
+
+          html = `
+            <div class="field">
+              <label>Lebar Efektif Lembar (setelah tumpuk samping)</label>
+              ${chipRowHtml("eff", [
+                { val: 0.70, label: "70 cm" },
+                { val: 0.75, label: "75 cm" },
+                { val: 1.00, label: "100 cm" }
+              ], cfg.effWidth)}
+            </div>
+            <div class="field">
+              <label>Opsi Panjang Lembar</label>
+              <div class="seg-group">
+                <button type="button" class="seg-btn ${cfg.sheetMode === "custom" ? "active" : ""}" data-sheetmode="custom">Potong Sesuai Atap</button>
+                <button type="button" class="seg-btn ${cfg.sheetMode === "std" ? "active" : ""}" data-sheetmode="std">Lembar Standar</button>
+              </div>
+            </div>
+            ${cfg.sheetMode === "std" ? `
+            <div class="grid-2">
+              <div class="field">
+                <label>Panjang per Lembar</label>
+                <div class="input-wrap">
+                  <select id="spec-stdlen">
+                    ${[3, 4, 5, 6].map((l) => `<option value="${l}" ${cfg.stdLen === l ? "selected" : ""}>${l} meter</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>Overlap Sambungan</label>
+                <div class="input-wrap">
+                  <input id="spec-overlap" type="number" inputmode="decimal" min="0" max="0.5" step="0.05" value="${cfg.overlap}" />
+                  <span class="input-unit">m</span>
+                </div>
+              </div>
+            </div>` : ""}
+            <div class="field">
+              <label>Jarak Gording / Reng</label>
+              ${chipRowHtml("purlin", purlinPresets, cfg.purlinSpacing)}
+            </div>
+          `;
+        } else if (m === "baja_ringan") {
+          const cfg = state.baja_ringan;
+          html = `
+            <div class="field">
+              <label>Jarak Antar Kuda-kuda</label>
+              ${chipRowHtml("truss", [
+                { val: 1.0, label: "1,0 m" },
+                { val: 1.2, label: "1,2 m" }
+              ], cfg.trussSpacing)}
+            </div>
+            <div class="field">
+              <label>Jarak Reng (sesuaikan jenis penutup atap)</label>
+              ${chipRowHtml("reng", [
+                { val: 0.25, label: "25 cm (Keramik)" },
+                { val: 0.30, label: "30 cm (Metal)" },
+                { val: 0.80, label: "80 cm (Sp. Pasir)" },
+                { val: 1.00, label: "100 cm (Sp. Polos)" }
+              ], cfg.rengSpacing)}
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Panjang Batang Standar</label>
+                <div class="input-wrap">
+                  <input id="spec-barlen" type="number" inputmode="decimal" min="3" max="12" step="0.5" value="${cfg.barLen}" />
+                  <span class="input-unit">m</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>Perkiraan Sudut (&deg;)</label>
+                <div class="input-wrap">
+                  <input id="spec-slopedeg" type="number" inputmode="decimal" min="5" max="55" step="1" value="${cfg.slopeDeg}" />
+                  <span class="input-unit">&deg;</span>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (m === "insulasi") {
+          const cfg = state.insulasi;
+          html = `
+            <div class="field">
+              <label>Lebar Roll</label>
+              ${chipRowHtml("rwidth", [
+                { val: 1.0, label: "1,0 m" },
+                { val: 1.2, label: "1,2 m" }
+              ], cfg.rollWidth)}
+            </div>
+            <div class="field">
+              <label>Panjang Roll</label>
+              ${chipRowHtml("rlen", [
+                { val: 20, label: "20 m" },
+                { val: 25, label: "25 m" },
+                { val: 30, label: "30 m" }
+              ], cfg.rollLen)}
+            </div>
+            <div class="field">
+              <label>Overlap Sambungan Samping</label>
+              <div class="input-wrap">
+                <input id="spec-ins-ov" type="number" inputmode="decimal" min="0" max="0.3" step="0.02" value="${cfg.overlap}" />
+                <span class="input-unit">m</span>
+              </div>
+            </div>
+          `;
+        } else if (m === "wiremesh") {
+          const cfg = state.wiremesh;
+          html = `
+            <div class="field">
+              <label>Bentuk Kemasan</label>
+              <div class="seg-group">
+                <button type="button" class="seg-btn ${cfg.sizeMode === "sheet" ? "active" : ""}" data-wm="sheet">Lembar (2,1 &times; 5,4 m)</button>
+                <button type="button" class="seg-btn ${cfg.sizeMode === "roll" ? "active" : ""}" data-wm="roll">Roll (2,1 &times; 54 m)</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Diameter Besi (Spasi 15 &times; 15 cm)</label>
+              ${chipRowHtml("diam", [4, 5, 6, 7, 8, 10].map((d) => ({ val: d, label: "M" + d })), cfg.diam)}
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Jumlah Lapis</label>
+                <div class="seg-group">
+                  <button type="button" class="seg-btn ${cfg.layers === 1 ? "active" : ""}" data-layers="1">1 Lapis</button>
+                  <button type="button" class="seg-btn ${cfg.layers === 2 ? "active" : ""}" data-layers="2">2 Lapis</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Overlap Sambungan</label>
+                <div class="input-wrap">
+                  <input id="spec-wm-ov" type="number" inputmode="decimal" min="0" max="0.5" step="0.05" value="${cfg.overlap}" />
+                  <span class="input-unit">m</span>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (m === "grating") {
+          const cfg = state.grating;
+          html = `
+            <div class="field">
+              <label>Ukuran Panel Standar</label>
+              ${chipRowHtml("gpreset", [
+                { val: "0.9x6", label: "0,9 &times; 6 m" },
+                { val: "1x6", label: "1,0 &times; 6 m" },
+                { val: "1.2x2.4", label: "1,2 &times; 2,4 m" },
+                { val: "custom", label: "Custom" }
+              ], cfg.panelPreset)}
+            </div>
+            ${cfg.panelPreset === "custom" ? `
+            <div class="grid-2">
+              <div class="field">
+                <label>Panjang Panel</label>
+                <div class="input-wrap">
+                  <input id="spec-gp" type="number" inputmode="decimal" min="0.2" step="0.1" value="${cfg.customP}" />
+                  <span class="input-unit">m</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>Lebar Panel</label>
+                <div class="input-wrap">
+                  <input id="spec-gl" type="number" inputmode="decimal" min="0.2" step="0.1" value="${cfg.customL}" />
+                  <span class="input-unit">m</span>
+                </div>
+              </div>
+            </div>` : ""}
+            <div class="grid-2">
+              <div class="field">
+                <label>Permukaan</label>
+                <div class="seg-group">
+                  <button type="button" class="seg-btn ${cfg.surface === "serrated" ? "active" : ""}" data-gsurf="serrated">Gerigi</button>
+                  <button type="button" class="seg-btn ${cfg.surface === "plain" ? "active" : ""}" data-gsurf="plain">Polos</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Finishing</label>
+                <div class="seg-group">
+                  <button type="button" class="seg-btn ${cfg.finish === "galvanized" ? "active" : ""}" data-gfin="galvanized">Galvanis</button>
+                  <button type="button" class="seg-btn ${cfg.finish === "black" ? "active" : ""}" data-gfin="black">Hitam</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (m === "bordes") {
+          const cfg = state.bordes;
+          html = `
+            <div class="field">
+              <label>Jenis Material</label>
+              <div class="seg-group">
+                <button type="button" class="seg-btn ${cfg.material === "hitam" ? "active" : ""}" data-bmat="hitam">Bordes Hitam (Baja)</button>
+                <button type="button" class="seg-btn ${cfg.material === "aluminium" ? "active" : ""}" data-bmat="aluminium">Bordes Aluminium</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Ketebalan Plat (mm)</label>
+              ${chipRowHtml("bthick", [2.0, 2.3, 3.0, 3.2, 4.0, 4.5, 6.0].map((t) => ({ val: t, label: String(t).replace(".", ",") + " mm" })), cfg.thickness)}
+            </div>
+            <div class="field">
+              <label>Ukuran Lembar</label>
+              ${chipRowHtml("bpreset", [
+                { val: "1.2x2.4", label: "1,2 &times; 2,4 m (4&times;8 ft)" },
+                { val: "1.5x6", label: "1,5 &times; 6 m" },
+                { val: "custom", label: "Custom" }
+              ], cfg.sizePreset)}
+            </div>
+            ${cfg.sizePreset === "custom" ? `
+            <div class="grid-2">
+              <div class="field">
+                <label>Panjang Lembar</label>
+                <div class="input-wrap">
+                  <input id="spec-bp" type="number" inputmode="decimal" min="0.2" step="0.1" value="${cfg.customP}" />
+                  <span class="input-unit">m</span>
+                </div>
+              </div>
+              <div class="field">
+                <label>Lebar Lembar</label>
+                <div class="input-wrap">
+                  <input id="spec-bl" type="number" inputmode="decimal" min="0.2" step="0.1" value="${cfg.customL}" />
+                  <span class="input-unit">m</span>
+                </div>
+              </div>
+            </div>` : ""}
+          `;
+        }
+
+        specsContainer.innerHTML = html;
+        bindSpecEvents();
+      }
+
+      function bindSpecEvents() {
+        const m = state.mat;
+        const bindChip = (attr, fn) => {
+          specsContainer.querySelectorAll(`[data-${attr}]`).forEach((btn) => {
+            btn.addEventListener("click", () => {
+              fn(btn.getAttribute(`data-${attr}`));
+              renderSpecs();
+              calculate();
+            });
+          });
+        };
+
+        if (m === "spandek_polos" || m === "spandek_pasir") {
+          const cfg = state[m];
+          bindChip("eff", (v) => { cfg.effWidth = parseFloat(v); });
+          bindChip("sheetmode", (v) => { cfg.sheetMode = v; });
+          bindChip("purlin", (v) => { cfg.purlinSpacing = parseFloat(v); });
+          const sl = $("spec-stdlen");
+          if (sl) sl.addEventListener("change", () => { cfg.stdLen = parseFloat(sl.value) || 6; calculate(); });
+          const ov = $("spec-overlap");
+          if (ov) ov.addEventListener("input", () => { cfg.overlap = Math.max(0, parseFloat(ov.value) || 0); calculate(); });
+        } else if (m === "baja_ringan") {
+          const cfg = state.baja_ringan;
+          bindChip("truss", (v) => { cfg.trussSpacing = parseFloat(v); });
+          bindChip("reng", (v) => { cfg.rengSpacing = parseFloat(v); });
+          const bl = $("spec-barlen");
+          if (bl) bl.addEventListener("input", () => { cfg.barLen = Math.max(1, parseFloat(bl.value) || 6); calculate(); });
+          const sd = $("spec-slopedeg");
+          if (sd) sd.addEventListener("input", () => { cfg.slopeDeg = Math.min(60, Math.max(3, parseFloat(sd.value) || 25)); calculate(); });
+        } else if (m === "insulasi") {
+          const cfg = state.insulasi;
+          bindChip("rwidth", (v) => { cfg.rollWidth = parseFloat(v); });
+          bindChip("rlen", (v) => { cfg.rollLen = parseFloat(v); });
+          const ov = $("spec-ins-ov");
+          if (ov) ov.addEventListener("input", () => { cfg.overlap = Math.max(0, parseFloat(ov.value) || 0); calculate(); });
+        } else if (m === "wiremesh") {
+          const cfg = state.wiremesh;
+          bindChip("wm", (v) => { cfg.sizeMode = v; });
+          bindChip("diam", (v) => { cfg.diam = parseInt(v, 10); });
+          bindChip("layers", (v) => { cfg.layers = parseInt(v, 10); });
+          const ov = $("spec-wm-ov");
+          if (ov) ov.addEventListener("input", () => { cfg.overlap = Math.max(0, parseFloat(ov.value) || 0); calculate(); });
+        } else if (m === "grating") {
+          const cfg = state.grating;
+          bindChip("gpreset", (v) => { cfg.panelPreset = v; });
+          bindChip("gsurf", (v) => { cfg.surface = v; });
+          bindChip("gfin", (v) => { cfg.finish = v; });
+          const gp = $("spec-gp");
+          if (gp) gp.addEventListener("input", () => { cfg.customP = Math.max(0.1, parseFloat(gp.value) || 0.9); calculate(); });
+          const gl = $("spec-gl");
+          if (gl) gl.addEventListener("input", () => { cfg.customL = Math.max(0.1, parseFloat(gl.value) || 6); calculate(); });
+        } else if (m === "bordes") {
+          const cfg = state.bordes;
+          bindChip("bmat", (v) => { cfg.material = v; });
+          bindChip("bthick", (v) => { cfg.thickness = parseFloat(v); });
+          bindChip("bpreset", (v) => { cfg.sizePreset = v; });
+          const bp = $("spec-bp");
+          if (bp) bp.addEventListener("input", () => { cfg.customP = Math.max(0.1, parseFloat(bp.value) || 2.4); calculate(); });
+          const bl = $("spec-bl");
+          if (bl) bl.addEventListener("input", () => { cfg.customL = Math.max(0.1, parseFloat(bl.value) || 1.2); calculate(); });
+        }
+      }
+
+      // Main calculation engine
+      function calculate() {
+        const m = state.mat;
+        const meta = MATS[m];
+        const a = Math.max(0, parseFloat(dimAEl.value) || 0);
+        const b = Math.max(0, parseFloat(dimBEl.value) || 0);
+        state.dimA = a;
+        state.dimB = b;
+        const sides = meta.isRoof ? state.sides : 1;
+        const wasteMul = 1 + state.waste / 100;
+        const area = a * b * sides;
+
+        if (meta.isRoof && area > 0) {
+          state.lastRoofLength = a;
+          state.lastRoofWidth = b * sides;
+          state.lastRoofArea = area;
+        }
+
+        $("result-area-chip").textContent = `${numFmt(area, 2)} m\u00B2`;
+
+        let eyebrow = "Kebutuhan Utama";
+        let mainTxt = "-";
+        let subTxt = "-";
+        let stats = [];
+        let tip = "";
+        let formulas = [];
+        let billQty = 0;
+        let billUnit = "lembar";
+        let copyLines = [];
+
+        if (area <= 0) {
+          $("res-main").textContent = "Isi ukuran dulu";
+          $("res-sub").textContent = "Masukkan panjang dan lebar lebih dari 0 m.";
+          $("res-stats").innerHTML = "";
+          $("res-formulas").innerHTML = "";
+          $("price-strip").classList.add("hidden");
+          lastSummaryText = "";
+          return;
+        }
+
+        if (m === "spandek_polos" || m === "spandek_pasir") {
+          const cfg = state[m];
+          const colsPerSide = Math.ceil((a / cfg.effWidth) - 1e-9);
+          const totalCols = colsPerSide * sides;
+          const purlinLinesPerSide = Math.ceil((b / cfg.purlinSpacing) - 1e-9) + 1;
+          const totalPurlinM = purlinLinesPerSide * sides * a;
+          const screws = Math.ceil(area * 6 * wasteMul);
+
+          if (cfg.sheetMode === "custom") {
+            const totalSheets = Math.ceil(totalCols * wasteMul);
+            const totalMeter = totalCols * b * wasteMul;
+            eyebrow = `Estimasi ${meta.label} (Potong Custom)`;
+            mainTxt = `${totalSheets} Lembar`;
+            subTxt = `Panjang potong ${numFmt(b, 2)} m/lembar (${numFmt(totalMeter, 1)} m lari total)`;
+            billQty = totalSheets;
+            billUnit = "lembar";
+            stats = [
+              { label: "Lebar Efektif", val: `${Math.round(cfg.effWidth * 100)} cm`, note: `${colsPerSide} lembar/sisi` },
+              { label: "Jalur Gording", val: `${purlinLinesPerSide} baris/sisi`, note: `Total ${numFmt(totalPurlinM, 1)} m lari` },
+              { label: "Total Meter Lari", val: `${numFmt(totalMeter, 1)} m`, note: `Termasuk waste ${state.waste}%` },
+              { label: "Sekrup Roofing", val: `${screws} pcs`, note: `Estimasi ~6 pcs/m\u00B2` }
+            ];
+            formulas = [
+              `Luas atap = ${numFmt(a)} m \u00D7 ${numFmt(b)} m \u00D7 ${sides} sisi = ${numFmt(area)} m\u00B2`,
+              `Jalur lembar per sisi = \u2308${numFmt(a)} / ${numFmt(cfg.effWidth)}\u2309 = ${colsPerSide} lembar`,
+              `Total lembar (+waste ${state.waste}%) = \u2308${totalCols} \u00D7 ${numFmt(wasteMul, 2)}\u2309 = ${totalSheets} lembar`,
+              `Baris gording/reng per sisi = \u2308${numFmt(b)} / ${numFmt(cfg.purlinSpacing)}\u2309 + 1 = ${purlinLinesPerSide} baris`
+            ];
+          } else {
+            const effLen = Math.max(0.5, cfg.stdLen - cfg.overlap);
+            const rowsPerCol = b <= cfg.stdLen ? 1 : Math.ceil((b - cfg.overlap) / effLen);
+            const totalSheets = Math.ceil(totalCols * rowsPerCol * wasteMul);
+            eyebrow = `Estimasi ${meta.label} (${cfg.stdLen} m)`;
+            mainTxt = `${totalSheets} Lembar`;
+            subTxt = `${colsPerSide} jalur/sisi \u00D7 ${rowsPerCol} sambung panjang (${sides} sisi)`;
+            billQty = totalSheets;
+            billUnit = "lembar";
+            stats = [
+              { label: "Susunan Panjang", val: `${rowsPerCol} lembar/jalur`, note: rowsPerCol > 1 ? `Overlap ${Math.round(cfg.overlap * 100)} cm` : "Tanpa sambungan" },
+              { label: "Jalur Gording", val: `${purlinLinesPerSide} baris/sisi`, note: `Total ${numFmt(totalPurlinM, 1)} m lari` },
+              { label: "Total Batang Reng/C", val: `${Math.ceil(totalPurlinM / 6)} batang`, note: "Asumsi batang 6 m" },
+              { label: "Sekrup Roofing", val: `${screws} pcs`, note: `Estimasi ~6 pcs/m\u00B2` }
+            ];
+            formulas = [
+              `Luas atap = ${numFmt(a)} m \u00D7 ${numFmt(b)} m \u00D7 ${sides} sisi = ${numFmt(area)} m\u00B2`,
+              `Jalur lebar per sisi = \u2308${numFmt(a)} / ${numFmt(cfg.effWidth)}\u2309 = ${colsPerSide} jalur`,
+              `Lembar per jalur (${cfg.stdLen} m) = ${rowsPerCol} lembar`,
+              `Total lembar (+waste ${state.waste}%) = \u2308${totalCols * rowsPerCol} \u00D7 ${numFmt(wasteMul, 2)}\u2309 = ${totalSheets} lembar`
+            ];
+          }
+
+          tip = m === "spandek_pasir"
+            ? `<strong>Tips Spandek Pasir:</strong> Jarak gording disarankan lebih rapat (${Math.round(cfg.purlinSpacing * 100)} cm) karena bobot lapisan pasir lebih berat dan untuk meredam suara hujan tetap stabil. Cek lagi tebal BMT dari supplier.`
+            : `<strong>Tips Spandek Polos:</strong> Kalau atap di area panas/tinggal, pertimbangkan tambah <em>Insulasi Aluminium Foil Bubble 8 mm</em> di bawah atap untuk meredam panas &amp; suara hujan.`;
+
+          copyLines = [
+            `Estimasi ${meta.label}`,
+            `- Ukuran: ${numFmt(a)} m x ${numFmt(b)} m (${sides} sisi = ${numFmt(area)} m2)`,
+            `- Lebar efektif: ${Math.round(cfg.effWidth * 100)} cm | Waste: ${state.waste}%`,
+            `- Kebutuhan: ${mainTxt}${cfg.sheetMode === "custom" ? ` (@${numFmt(b)} m)` : ` (@${cfg.stdLen} m)`}`,
+            `- Jarak gording: ${Math.round(cfg.purlinSpacing * 100)} cm (${purlinLinesPerSide} baris/sisi)`,
+            `- Estimasi sekrup SDS: ${screws} pcs`
+          ];
+        } else if (m === "baja_ringan") {
+          const cfg = state.baja_ringan;
+          const nTruss = Math.ceil((a / cfg.trussSpacing) - 1e-9) + 1;
+          const rad = (cfg.slopeDeg * Math.PI) / 180;
+          let c75PerTruss;
+          let bracingM;
+          if (sides === 2) {
+            const halfSpan = b * Math.cos(rad);
+            const fullSpan = 2 * halfSpan;
+            const rafters = 2 * b;
+            const web = rafters * 0.5;
+            c75PerTruss = rafters + fullSpan + web;
+            bracingM = 2 * a;
+          } else {
+            // 1 sisi kanopi / lean-to estimasi praktis (rafter + pengaku)
+            c75PerTruss = b * 1.2;
+            bracingM = 2 * a;
+          }
+          const totalC75M = (nTruss * c75PerTruss + bracingM) * wasteMul;
+          const c75Bars = Math.ceil(totalC75M / cfg.barLen);
+
+          const rengRowsPerSide = Math.ceil((b / cfg.rengSpacing) - 1e-9) + 1;
+          const totalRengM = rengRowsPerSide * sides * a * wasteMul;
+          const rengBars = Math.ceil(totalRengM / cfg.barLen);
+
+          const bautTruss = Math.ceil(area * 12);
+          const bautReng = Math.ceil(area * 8);
+
+          eyebrow = `Estimasi Rangka Baja Ringan (${sides === 2 ? "Pelana" : "1 Sisi"})`;
+          mainTxt = `${c75Bars} Batang C75`;
+          subTxt = `Ditambah ${rengBars} batang Reng (@${cfg.barLen} m) — total ${bautTruss + bautReng} baut`;
+          billQty = c75Bars;
+          billUnit = "batang C75";
+
+          stats = [
+            { label: "Reng @" + numFmt(cfg.barLen) + " m", val: `${rengBars} batang`, note: `${rengRowsPerSide} baris/sisi (${Math.round(cfg.rengSpacing * 100)} cm)` },
+            { label: "Jml Kuda-kuda", val: `${nTruss} unit`, note: `Jarak ${numFmt(cfg.trussSpacing)} m` },
+            { label: "Baut Truss", val: `${bautTruss} pcs`, note: `~12 pcs/m\u00B2` },
+            { label: "Baut Reng", val: `${bautReng} pcs`, note: `~8 pcs/m\u00B2` }
+          ];
+
+          tip = `<strong>Penting:</strong> Ini estimasi awal jumlah bahan, <em>bukan perhitungan struktur</em>. Untuk bentang lebar atau beban genteng berat, selalu verifikasi tebal profil C75 (mis. 0,75–1,00 mm) dengan aplikator/engineer.`;
+
+          formulas = [
+            `Luas atap = ${numFmt(a)} m \u00D7 ${numFmt(b)} m \u00D7 ${sides} sisi = ${numFmt(area)} m\u00B2`,
+            `Kuda-kuda = \u2308${numFmt(a)} / ${numFmt(cfg.trussSpacing)}\u2309 + 1 = ${nTruss} unit`,
+            `Total panjang C75 (+bracing & waste ${state.waste}%) \u2248 ${numFmt(totalC75M, 1)} m \u2192 ${c75Bars} batang @${numFmt(cfg.barLen)} m`,
+            `Baris reng per sisi = \u2308${numFmt(b)} / ${numFmt(cfg.rengSpacing)}\u2309 + 1 = ${rengRowsPerSide} baris \u2192 ${rengBars} batang @${numFmt(cfg.barLen)} m`
+          ];
+
+          copyLines = [
+            `Estimasi Rangka Baja Ringan (${sides === 2 ? "Pelana" : "1 Sisi"})`,
+            `- Ukuran: ${numFmt(a)} m x ${numFmt(b)} m (${numFmt(area)} m2)`,
+            `- Jarak kuda-kuda: ${numFmt(cfg.trussSpacing)} m (${nTruss} unit) | Jarak reng: ${Math.round(cfg.rengSpacing * 100)} cm`,
+            `- Kanal C75 (@${numFmt(cfg.barLen)} m): ${c75Bars} batang`,
+            `- Reng (@${numFmt(cfg.barLen)} m): ${rengBars} batang`,
+            `- Estimasi baut: ~${bautTruss} truss + ~${bautReng} reng`
+          ];
+        } else if (m === "insulasi") {
+          const cfg = state.insulasi;
+          const effW = Math.max(0.2, cfg.rollWidth - cfg.overlap);
+          const strips = Math.ceil((b / effW) - 1e-9);
+          const totalLen = strips * a * wasteMul;
+          const rolls = Math.ceil(totalLen / cfg.rollLen);
+          const areaPerRollGross = cfg.rollWidth * cfg.rollLen;
+          const areaPerRollEff = effW * cfg.rollLen;
+          const seamLen = Math.max(0, (strips - 1) * a);
+          const tapeRolls = seamLen > 0 ? Math.ceil(seamLen / 25) : 0;
+
+          eyebrow = "Kebutuhan Insulasi Bubble 8 mm";
+          mainTxt = `${rolls} Roll`;
+          subTxt = `Ukuran roll ${numFmt(cfg.rollWidth)} \u00D7 ${numFmt(cfg.rollLen)} m (${numFmt(areaPerRollGross, 0)} m\u00B2 bruto/roll)`;
+          billQty = rolls;
+          billUnit = "roll";
+
+          stats = [
+            { label: "Lebar Efektif", val: `${Math.round(effW * 100)} cm`, note: `Overlap ${Math.round(cfg.overlap * 100)} cm` },
+            { label: "Jml Jalur", val: `${strips} jalur`, note: `Total ${numFmt(totalLen, 1)} m lari` },
+            { label: "Luas Efektif/Roll", val: `${numFmt(areaPerRollEff, 1)} m\u00B2`, note: "Setelah dikurangi overlap" },
+            { label: "Lakban Foil (@25m)", val: `${tapeRolls} roll`, note: `Sambungan ${numFmt(seamLen, 1)} m` }
+          ];
+
+          tip = `<strong>Tips Pemasangan:</strong> Sisi aluminium mengilap menghadap ke atas/sumber panas, beri rongga udara antara penutup atap dan insulasi agar pantulan panas lebih maksimal.`;
+
+          formulas = [
+            `Luas area = ${numFmt(a)} m \u00D7 ${numFmt(b)} m = ${numFmt(area)} m\u00B2`,
+            `Lebar efektif = ${numFmt(cfg.rollWidth)} - ${numFmt(cfg.overlap)} = ${numFmt(effW)} m`,
+            `Jalur digelar = \u2308${numFmt(b)} / ${numFmt(effW)}\u2309 = ${strips} jalur`,
+            `Total panjang (+waste ${state.waste}%) = ${numFmt(totalLen, 1)} m \u2192 \u2308${numFmt(totalLen, 1)} / ${numFmt(cfg.rollLen)}\u2309 = ${rolls} roll`
+          ];
+
+          copyLines = [
+            `Estimasi Insulasi Aluminium Foil Bubble 8 mm`,
+            `- Area: ${numFmt(a)} m x ${numFmt(b)} m (${numFmt(area)} m2)`,
+            `- Roll: ${numFmt(cfg.rollWidth)} x ${numFmt(cfg.rollLen)} m | Overlap: ${Math.round(cfg.overlap * 100)} cm`,
+            `- Kebutuhan: ${rolls} roll (${strips} jalur, waste ${state.waste}%)`,
+            `- Estimasi lakban aluminium (@25 m): ${tapeRolls} roll`
+          ];
+        } else if (m === "wiremesh") {
+          const cfg = state.wiremesh;
+          const unitW = 2.1;
+          const unitL = cfg.sizeMode === "sheet" ? 5.4 : 54.0;
+          const effW = Math.max(0.5, unitW - cfg.overlap);
+          const effL = Math.max(0.5, unitL - cfg.overlap);
+          const grossArea = unitW * unitL;
+          const effArea = effW * effL;
+          const qty = Math.ceil((area * cfg.layers * wasteMul) / effArea);
+
+          // Exact theoretical wire length per sheet/roll (15x15 cm spacing)
+          const nLong = Math.round(unitW / cfg.spacing);
+          const nTrans = Math.round(unitL / cfg.spacing);
+          const totalWireLen = nLong * unitL + nTrans * unitW;
+          const kgPerM = cfg.diam * cfg.diam * 0.006165;
+          const weightPerUnit = totalWireLen * kgPerM;
+          const totalWeight = weightPerUnit * qty;
+          const bendratKg = Math.max(1, Math.ceil((qty * (cfg.sizeMode === "roll" ? 1 : 0.15))));
+
+          eyebrow = `Kebutuhan Wiremesh M${cfg.diam} (${cfg.sizeMode === "sheet" ? "Lembar" : "Roll"})`;
+          mainTxt = `${qty} ${cfg.sizeMode === "sheet" ? "Lembar" : "Roll"}`;
+          subTxt = `Ukuran ${numFmt(unitW)} \u00D7 ${numFmt(unitL)} m \u2022 ${cfg.layers} lapis`;
+          billQty = qty;
+          billUnit = cfg.sizeMode === "sheet" ? "lembar" : "roll";
+
+          stats = [
+            { label: "Luas Efektif/Unit", val: `${numFmt(effArea, 2)} m\u00B2`, note: `Bruto ${numFmt(grossArea, 2)} m\u00B2` },
+            { label: "Berat/Unit (Full)", val: `~${numFmt(weightPerUnit, 1)} kg`, note: `Teoritis SNI M${cfg.diam}` },
+            { label: "Total Berat", val: `~${numFmt(totalWeight, 0)} kg`, note: "Estimasi kotor" },
+            { label: "Kawat Bendrat", val: `~${bendratKg} kg`, note: "Untuk ikat sambungan" }
+          ];
+
+          tip = `<strong>Catatan Berat:</strong> Berat di atas memakai rumus teoritis diameter <em>full</em> spasi 15 &times; 15 cm. Wiremesh toleransi di pasaran bisa lebih ringan, selalu cek diameter aktual pakai jangka sorong jika perlu.`;
+
+          formulas = [
+            `Luas area \u00D7 lapis = ${numFmt(area)} m\u00B2 \u00D7 ${cfg.layers} = ${numFmt(area * cfg.layers)} m\u00B2`,
+            `Luas efektif/unit = (${numFmt(unitW)}-${numFmt(cfg.overlap)}) \u00D7 (${numFmt(unitL)}-${numFmt(cfg.overlap)}) = ${numFmt(effArea, 2)} m\u00B2`,
+            `Jumlah (+waste ${state.waste}%) = \u2308(${numFmt(area * cfg.layers)} \u00D7 ${numFmt(wasteMul, 2)}) / ${numFmt(effArea, 2)}\u2309 = ${qty} ${billUnit}`,
+            `Berat kawat/m = d\u00B2 \u00D7 0,006165 = ${numFmt(kgPerM, 3)} kg/m`
+          ];
+
+          copyLines = [
+            `Estimasi Wiremesh M${cfg.diam} (${cfg.sizeMode === "sheet" ? "Lembar" : "Roll"})`,
+            `- Area: ${numFmt(a)} m x ${numFmt(b)} m (${cfg.layers} lapis = ${numFmt(area * cfg.layers)} m2)`,
+            `- Ukuran: ${numFmt(unitW)} x ${numFmt(unitL)} m | Overlap: ${Math.round(cfg.overlap * 100)} cm`,
+            `- Kebutuhan: ${qty} ${billUnit} (waste ${state.waste}%)`,
+            `- Estimasi berat teoritis full: ~${numFmt(totalWeight, 0)} kg`
+          ];
+        } else if (m === "grating") {
+          const cfg = state.grating;
+          let pP = 0.9, pL = 6.0;
+          if (cfg.panelPreset === "1x6") { pP = 1.0; pL = 6.0; }
+          else if (cfg.panelPreset === "1.2x2.4") { pP = 1.2; pL = 2.4; }
+          else if (cfg.panelPreset === "custom") { pP = cfg.customP; pL = cfg.customL; }
+
+          const panelArea = pP * pL;
+          const panels = Math.ceil((area * wasteMul) / panelArea);
+          const perim = 2 * (a + b);
+          const sikuBars = Math.ceil((perim * 1.05) / 6);
+
+          eyebrow = "Kebutuhan Plat Grating";
+          mainTxt = `${panels} Panel`;
+          subTxt = `Ukuran panel ${numFmt(pP)} \u00D7 ${numFmt(pL)} m (${numFmt(panelArea, 2)} m\u00B2/panel)`;
+          billQty = panels;
+          billUnit = "panel";
+
+          stats = [
+            { label: "Total Luas", val: `${numFmt(area, 2)} m\u00B2`, note: `Waste ${state.waste}%` },
+            { label: "Tipe Dipilih", val: cfg.surface === "serrated" ? "Gerigi" : "Polos", note: cfg.finish === "galvanized" ? "Hot-Dip Galvanis" : "Black Steel" },
+            { label: "Keliling Frame", val: `${numFmt(perim, 1)} m`, note: "Untuk dudukan siku" },
+            { label: "Siku Dudukan (@6m)", val: `${sikuBars} batang`, note: "Opsional frame got" }
+          ];
+
+          tip = cfg.surface === "plain" || cfg.finish === "black"
+            ? `<strong>Saran Pakai:</strong> Untuk area outdoor, drainase, atau rawan licin/basah, lebih aman pakai tipe <strong>Gerigi (Serrated) + Galvanis</strong> supaya anti-slip dan awet terhadap karat.`
+            : `<strong>Pilihan Tepat:</strong> Kombinasi <strong>Serrated + Galvanis</strong> cocok untuk saluran drainase, walkway pabrik, dan area outdoor basah.`;
+
+          formulas = [
+            `Luas area = ${numFmt(a)} m \u00D7 ${numFmt(b)} m = ${numFmt(area)} m\u00B2`,
+            `Luas 1 panel = ${numFmt(pP)} m \u00D7 ${numFmt(pL)} m = ${numFmt(panelArea, 2)} m\u00B2`,
+            `Kebutuhan (+waste ${state.waste}%) = \u2308(${numFmt(area)} \u00D7 ${numFmt(wasteMul, 2)}) / ${numFmt(panelArea, 2)}\u2309 = ${panels} panel`,
+            `Keliling frame dudukan = 2 \u00D7 (${numFmt(a)} + ${numFmt(b)}) = ${numFmt(perim, 1)} m`
+          ];
+
+          copyLines = [
+            `Estimasi Plat Grating (${cfg.surface === "serrated" ? "Gerigi" : "Polos"} - ${cfg.finish === "galvanized" ? "Galvanis" : "Hitam"})`,
+            `- Area: ${numFmt(a)} m x ${numFmt(b)} m (${numFmt(area)} m2)`,
+            `- Panel standar: ${numFmt(pP)} x ${numFmt(pL)} m (${numFmt(panelArea, 2)} m2)`,
+            `- Kebutuhan: ${panels} panel (waste ${state.waste}%)`,
+            `- Keliling frame dudukan: ${numFmt(perim, 1)} m (~${sikuBars} batang siku @6 m)`
+          ];
+        } else if (m === "bordes") {
+          const cfg = state.bordes;
+          let pP = 2.4, pL = 1.2;
+          if (cfg.sizePreset === "1.5x6") { pP = 6.0; pL = 1.5; }
+          else if (cfg.sizePreset === "custom") { pP = cfg.customP; pL = cfg.customL; }
+
+          const sheetArea = pP * pL;
+          const sheets = Math.ceil((area * wasteMul) / sheetArea);
+          const isAlu = cfg.material === "aluminium";
+          const density = isAlu ? 2.70 : 7.85; // kg / (m^2 * mm)
+          const plainWeight = sheetArea * cfg.thickness * density;
+          const embossWeight = plainWeight * 1.07; // +~7% motif kembang
+          const totalWeight = embossWeight * sheets;
+          const otherDensity = isAlu ? 7.85 : 2.70;
+          const otherSheetW = sheetArea * cfg.thickness * otherDensity * 1.07;
+
+          eyebrow = `Kebutuhan Plat Bordes ${isAlu ? "Aluminium" : "Hitam"}`;
+          mainTxt = `${sheets} Lembar`;
+          subTxt = `Tebal ${numFmt(cfg.thickness, 1)} mm \u2022 Ukuran ${numFmt(pL)} \u00D7 ${numFmt(pP)} m`;
+          billQty = sheets;
+          billUnit = "lembar";
+
+          stats = [
+            { label: "Berat/Lembar", val: `~${numFmt(embossWeight, 1)} kg`, note: `Polos ~${numFmt(plainWeight, 1)} kg` },
+            { label: "Total Berat", val: `~${numFmt(totalWeight, 1)} kg`, note: `${sheets} lembar` },
+            { label: "Luas/Lembar", val: `${numFmt(sheetArea, 2)} m\u00B2`, note: `Waste ${state.waste}%` },
+            { label: isAlu ? "Jika Bordes Hitam" : "Jika Aluminium", val: `~${numFmt(otherSheetW, 1)} kg/lbr`, note: isAlu ? "Hampir 3\u00D7 lebih berat" : "Hampir 3\u00D7 lebih ringan" }
+          ];
+
+          tip = isAlu
+            ? `<strong>Bordes Aluminium:</strong> Jauh lebih ringan (~1/3 baja) dan tahan karat, cocok buat lantai bak mobil/pick-up, kapal, atau area basah tanpa perlu cat ulang.`
+            : `<strong>Bordes Hitam (Baja):</strong> Lebih kokoh untuk beban berat &amp; harga per lembar umumnya lebih ekonomis, tapi perlu dilapisi cat/anti-karat jika dipasang outdoor.`;
+
+          formulas = [
+            `Luas area = ${numFmt(a)} m \u00D7 ${numFmt(b)} m = ${numFmt(area)} m\u00B2`,
+            `Luas/lembar = ${numFmt(pL)} \u00D7 ${numFmt(pP)} = ${numFmt(sheetArea, 2)} m\u00B2 \u2192 ${sheets} lembar (+waste ${state.waste}%)`,
+            `Massa jenis ${isAlu ? "aluminium = 2.700" : "baja = 7.850"} kg/m\u00B3`,
+            `Berat/lembar = ${numFmt(sheetArea, 2)} \u00D7 ${numFmt(cfg.thickness, 1)} mm \u00D7 ${numFmt(density, 2)} \u00D7 1,07 (motif) \u2248 ${numFmt(embossWeight, 1)} kg`
+          ];
+
+          copyLines = [
+            `Estimasi Plat Bordes ${isAlu ? "Aluminium" : "Hitam"}`,
+            `- Area: ${numFmt(a)} m x ${numFmt(b)} m (${numFmt(area)} m2)`,
+            `- Spek: Tebal ${numFmt(cfg.thickness, 1)} mm | Lembar ${numFmt(pL)} x ${numFmt(pP)} m`,
+            `- Kebutuhan: ${sheets} lembar (waste ${state.waste}%)`,
+            `- Estimasi berat: ~${numFmt(embossWeight, 1)} kg/lbr (total ~${numFmt(totalWeight, 1)} kg)`
+          ];
+        }
+
+        // Update DOM
+        $("res-eyebrow").textContent = eyebrow;
+        $("res-main").textContent = mainTxt;
+        $("res-sub").textContent = subTxt;
+        $("res-stats").innerHTML = stats.map((s) => `
+          <div class="stat-box">
+            <label>${s.label}</label>
+            <div class="val">${s.val}</div>
+            <div class="note">${s.note}</div>
+          </div>
+        `).join("");
+        $("res-tip").innerHTML = tip;
+        $("res-formulas").innerHTML = formulas.map((f) => `<li>${f}</li>`).join("");
+
+        // Price estimate
+        const unitPrice = parseFloat(unitPriceEl.value) || 0;
+        const priceStrip = $("price-strip");
+        if (optPrice.checked && unitPrice > 0) {
+          const totalCost = billQty * unitPrice;
+          $("price-strip-lbl").textContent = `Estimasi (${billQty} ${billUnit} \u00D7 ${rpFmt(unitPrice)})`;
+          $("price-strip-val").textContent = rpFmt(totalCost);
+          priceStrip.classList.remove("hidden");
+          copyLines.push(`- Estimasi biaya: ${rpFmt(totalCost)} (@${rpFmt(unitPrice)}/${billUnit})`);
+        } else {
+          priceStrip.classList.add("hidden");
+        }
+
+        copyLines.push("(Estimasi awal dari Hitung-in — pastikan ulang ukuran di lapangan)");
+        lastSummaryText = copyLines.join("\n");
+
+        lastHistoryEntry = {
+          ts: Date.now(),
+          mat: m,
+          matLabel: meta.label,
+          dimA: a,
+          dimB: b,
+          sides,
+          waste: state.waste,
+          mainTxt,
+          area: numFmt(area, 1)
+        };
+      }
+
+      // Switch material tab
+      function selectMaterial(matKey) {
+        if (!MATS[matKey]) return;
+        state.mat = matKey;
+        const meta = MATS[matKey];
+        document.querySelectorAll(".mat-tab").forEach((t) => {
+          const on = t.dataset.mat === matKey;
+          t.classList.toggle("active", on);
+          t.setAttribute("aria-selected", String(on));
+        });
+        activeMatChip.textContent = meta.label;
+        lblDimA.textContent = meta.dimALabel;
+        lblDimB.textContent = meta.dimBLabel;
+        lblUnitPrice.textContent = meta.priceLabel;
+        roofSideWrap.classList.toggle("hidden", !meta.isRoof);
+        slopeHelperWrap.classList.toggle("hidden", !meta.isRoof);
+        btnCopyRoofArea.classList.toggle("hidden", matKey !== "insulasi");
+
+        state.waste = meta.defaultWaste;
+        wasteChips.querySelectorAll(".opt-chip").forEach((c) => {
+          c.classList.toggle("active", Number(c.dataset.waste) === state.waste);
+        });
+
+        renderDiagram();
+        renderSpecs();
+        calculate();
+      }
+
+      document.querySelectorAll(".mat-tab").forEach((tab) => {
+        tab.addEventListener("click", () => selectMaterial(tab.dataset.mat));
+      });
+
+      roofSideWrap.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.sides = Number(btn.dataset.sides);
+          roofSideWrap.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          renderDiagram();
+          calculate();
+        });
+      });
+
+      wasteChips.querySelectorAll(".opt-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.waste = Number(chip.dataset.waste);
+          wasteChips.querySelectorAll(".opt-chip").forEach((c) => c.classList.toggle("active", c === chip));
+          calculate();
+        });
+      });
+
+      dimAEl.addEventListener("input", calculate);
+      dimBEl.addEventListener("input", calculate);
+
+      optSlope.addEventListener("change", () => {
+        slopePanel.classList.toggle("hidden", !optSlope.checked);
+      });
+
+      btnApplySlope.addEventListener("click", () => {
+        const run = Math.max(0.1, parseFloat($("slope-run").value) || 0);
+        const deg = Math.min(60, Math.max(3, parseFloat($("slope-deg").value) || 25));
+        const ovh = Math.max(0, parseFloat($("slope-overhang").value) || 0);
+        const slopeLen = run / Math.cos((deg * Math.PI) / 180) + ovh;
+        dimBEl.value = slopeLen.toFixed(2);
+        state.baja_ringan.slopeDeg = deg;
+        calculate();
+        showToast(`Panjang miring: ${numFmt(slopeLen, 2)} m`);
+      });
+
+      btnCopyRoofArea.addEventListener("click", () => {
+        dimAEl.value = state.lastRoofLength;
+        dimBEl.value = state.lastRoofWidth;
+        calculate();
+        showToast(`Memakai luas atap ${numFmt(state.lastRoofArea, 1)} m\u00B2`);
+      });
+
+      optPrice.addEventListener("change", () => {
+        pricePanel.classList.toggle("hidden", !optPrice.checked);
+        calculate();
+      });
+      unitPriceEl.addEventListener("input", calculate);
+
+      // Copy summary with fallback
+      $("btn-copy").addEventListener("click", async () => {
+        if (!lastSummaryText) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(lastSummaryText);
+            showToast("Ringkasan disalin!");
+            return;
+          }
+        } catch (_) {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = lastSummaryText;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Ringkasan disalin!");
+        } catch (_) {
+          showToast("Gagal menyalin otomatis");
+        }
+      });
+
+      // Local History
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(HIST_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveHistory(arr) {
+        try {
+          localStorage.setItem(HIST_KEY, JSON.stringify(arr.slice(0, 8)));
+        } catch (_) {}
+      }
+
+      function renderHistory() {
+        const list = $("history-list");
+        const arr = loadHistory();
+        if (!arr.length) {
+          list.innerHTML = `<div class="hist-empty">Belum ada hitungan tersimpan. Ketuk tombol <strong>Simpan</strong> di atas buat menyimpan cepat.</div>`;
+          return;
+        }
+        list.innerHTML = arr.map((h, idx) => `
+          <div class="hist-item">
+            <div class="hist-meta">
+              <strong>${h.matLabel} &mdash; ${h.mainTxt}</strong>
+              <small>${numFmt(h.dimA)} \u00D7 ${numFmt(h.dimB)} m${h.sides === 2 ? " (2 sisi)" : ""} &bull; ${h.area} m\u00B2 &bull; waste ${h.waste}%</small>
+            </div>
+            <button type="button" class="btn btn-tonal btn-sm" data-load-idx="${idx}">Muat</button>
+          </div>
+        `).join("");
+
+        list.querySelectorAll("[data-load-idx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const h = arr[Number(btn.dataset.loadIdx)];
+            if (!h) return;
+            dimAEl.value = h.dimA;
+            dimBEl.value = h.dimB;
+            state.sides = h.sides || 1;
+            roofSideWrap.querySelectorAll(".seg-btn").forEach((b) => {
+              b.classList.toggle("active", Number(b.dataset.sides) === state.sides);
+            });
+            selectMaterial(h.mat);
+            state.waste = h.waste;
+            wasteChips.querySelectorAll(".opt-chip").forEach((c) => {
+              c.classList.toggle("active", Number(c.dataset.waste) === state.waste);
+            });
+            calculate();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast("Hitungan dimuat");
+          });
+        });
+      }
+
+      $("btn-save-hist").addEventListener("click", () => {
+        if (!lastHistoryEntry) return;
+        const arr = loadHistory();
+        arr.unshift(lastHistoryEntry);
+        saveHistory(arr);
+        renderHistory();
+        showToast("Disimpan ke riwayat lokal");
+      });
+
+      $("btn-clear-hist").addEventListener("click", () => {
+        saveHistory([]);
+        renderHistory();
+        showToast("Riwayat dibersihkan");
+      });
+
+      // Boot
+      selectMaterial("spandek_polos");
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
